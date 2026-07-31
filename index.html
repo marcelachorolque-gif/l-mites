@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aventura de los Límites — Matemática II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --cream-2:#F6EEDD;
+    --sage:#7FA88C;
+    --sage-dark:#4F7A5E;
+    --sage-deep:#33513E;
+    --peach:#F3A56B;
+    --peach-dark:#DE8547;
+    --sky:#8FC6DD;
+    --berry:#D9767E;
+    --berry-dark:#B85560;
+    --ink:#3A4A3E;
+    --radius:18px;
+    --shadow:0 10px 26px rgba(51,81,62,0.14);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 10% 0%, rgba(143,198,221,0.25), transparent 45%),
+      radial-gradient(ellipse at 90% 100%, rgba(243,165,107,0.22), transparent 45%),
+      var(--cream);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:30px 16px 60px;
+  }
+  .wrap{width:100%; max-width:660px;}
+
+  header.top{text-align:center; margin-bottom:20px;}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--sage-dark);
+    background:rgba(127,168,140,0.16);
+    border:1px solid rgba(127,168,140,0.4);
+    display:inline-block; padding:4px 12px; border-radius:999px; margin-bottom:12px;
+  }
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,5.2vw,38px);
+    margin:0 0 8px;
+    color:var(--sage-deep);
+  }
+  .subtitle{font-size:15px; color:#5C6B57; max-width:480px; margin:0 auto; line-height:1.55;}
+
+  /* Progress */
+  .progress-row{display:flex; justify-content:center; gap:10px; margin:22px 0 6px;}
+  .pstep{
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:13px;
+    border:2px solid var(--sage); background:#fff; color:var(--sage-dark);
+    transition:all 0.3s ease;
+  }
+  .pstep.done{background:var(--sage); color:#fff;}
+  .pstep.active{background:var(--peach); border-color:var(--peach-dark); color:#fff; transform:scale(1.12);
+    box-shadow:0 0 0 5px rgba(243,165,107,0.25);}
+  .diff-label{text-align:center; font-size:12.5px; color:var(--peach-dark); font-weight:700; margin-bottom:18px; letter-spacing:0.02em;}
+
+  /* Card */
+  .card{background:#fff; border:1px solid rgba(127,168,140,0.25); border-radius:var(--radius); padding:26px 24px; box-shadow:var(--shadow);}
+
+  .companion{display:flex; align-items:flex-start; gap:12px; margin-bottom:16px;}
+  .cat-mini{flex-shrink:0; width:46px; height:46px;}
+  .bubble{
+    background:var(--cream-2); border:1px solid rgba(127,168,140,0.35);
+    border-radius:14px; padding:10px 14px; font-size:14px; color:var(--sage-deep);
+    position:relative; font-weight:600;
+  }
+  .bubble:before{
+    content:""; position:absolute; left:-7px; top:14px;
+    border-width:7px 8px 7px 0; border-style:solid;
+    border-color:transparent rgba(127,168,140,0.35) transparent transparent;
+  }
+  .bubble:after{
+    content:""; position:absolute; left:-5.5px; top:15px;
+    border-width:6px 7px 6px 0; border-style:solid;
+    border-color:transparent var(--cream-2) transparent transparent;
+  }
+
+  .context-text{font-size:14.5px; color:#5C6B57; margin-bottom:16px; line-height:1.5;}
+
+  .limit-block{
+    display:flex; align-items:center; justify-content:center; gap:18px;
+    background:rgba(143,198,221,0.14); border:1px dashed rgba(143,198,221,0.6);
+    border-radius:12px; padding:20px 14px; margin-bottom:20px;
+  }
+  .lim-label{display:flex; flex-direction:column; align-items:center; line-height:1.1; font-family:'Space Mono',monospace; color:var(--sage-deep);}
+  .lim-top{font-size:26px; font-weight:700;}
+  .lim-bottom{font-size:13px; margin-top:3px;}
+  .lim-fn{font-family:'Space Mono',monospace; font-size:clamp(20px,4.5vw,26px); font-weight:700; color:var(--sage-deep);}
+
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media (max-width:480px){ .options{grid-template-columns:1fr;} }
+  .opt{
+    font-family:'Space Mono', monospace; font-size:14.5px;
+    background:#fff; border:1.5px solid rgba(127,168,140,0.5); color:var(--ink);
+    padding:13px 12px; border-radius:12px; cursor:pointer; text-align:center;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .opt:hover:not(:disabled){border-color:var(--sage); background:rgba(127,168,140,0.08);}
+  .opt:focus-visible{outline:3px solid var(--peach); outline-offset:2px;}
+  .opt:active:not(:disabled){transform:scale(0.98);}
+  .opt:disabled{cursor:default;}
+  .opt.correct{background:rgba(127,168,140,0.22); border-color:var(--sage-dark); color:var(--sage-deep); font-weight:700;}
+  .opt.wrong{background:rgba(217,118,126,0.15); border-color:var(--berry-dark); color:var(--berry-dark); font-weight:700;}
+
+  .feedback{margin-top:16px; padding:14px 16px; border-radius:12px; font-size:14.5px; line-height:1.5; display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(127,168,140,0.16); border:1px solid rgba(127,168,140,0.4); color:var(--sage-deep);}
+  .feedback.bad{background:rgba(217,118,126,0.12); border:1px solid rgba(217,118,126,0.35); color:var(--berry-dark);}
+
+  .next-btn{
+    margin-top:16px; width:100%; background:var(--sage-deep); color:#fff; border:none;
+    padding:13px; border-radius:12px; font-family:'Nunito',sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; display:none; transition:background 0.15s ease;
+  }
+  .next-btn.show{display:block;}
+  .next-btn:hover{background:#25392C;}
+  .next-btn:focus-visible{outline:3px solid var(--peach); outline-offset:2px;}
+
+  /* End screen */
+  .end{text-align:center; padding:6px 4px 4px;}
+  .cat-stage{position:relative; width:180px; height:180px; margin:0 auto 8px;}
+  .cat-big{width:100%; height:100%; animation:bounceCat 1.6s ease-in-out infinite;}
+  @keyframes bounceCat{0%,100%{transform:translateY(0);} 50%{transform:translateY(-9px);}}
+  .paw-wave{transform-box:fill-box; transform-origin:50% 100%; animation:wavePaw 1s ease-in-out infinite;}
+  @keyframes wavePaw{0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-28deg);}}
+  .spark{position:absolute; font-size:20px; opacity:0; animation:floatSpark 2.2s ease-in-out infinite;}
+  @keyframes floatSpark{0%{opacity:0; transform:translateY(0) scale(0.7);} 25%{opacity:1;} 100%{opacity:0; transform:translateY(-46px) scale(1.15);}}
+
+  .end h2{font-family:'Baloo 2', sans-serif; font-size:27px; color:var(--sage-deep); margin:8px 0 8px;}
+  .end p.msg{color:#5C6B57; font-size:15px; margin:0 0 20px; line-height:1.55; max-width:440px; margin-left:auto; margin-right:auto;}
+
+  .score-pill{
+    display:inline-block; font-family:'Space Mono',monospace; font-weight:700; font-size:15px;
+    background:rgba(243,165,107,0.18); border:1px solid rgba(243,165,107,0.5); color:var(--peach-dark);
+    padding:6px 16px; border-radius:999px; margin-bottom:22px;
+  }
+
+  .recap{text-align:left; margin-bottom:22px; display:flex; flex-direction:column; gap:10px;}
+  .recap-item{
+    border:1px solid rgba(127,168,140,0.3); border-radius:12px; padding:12px 14px; background:var(--cream-2);
+  }
+  .recap-top{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;}
+  .recap-fn{font-family:'Space Mono',monospace; font-size:13.5px; color:var(--sage-deep); font-weight:700;}
+  .recap-mark{font-size:15px; flex-shrink:0;}
+  .recap-answer{font-family:'Space Mono',monospace; font-size:13px; color:#5C6B57;}
+  .recap-answer b{color:var(--sage-deep);}
+
+  .retry-btn{
+    background:var(--peach); color:#fff; border:none; padding:13px 26px; border-radius:12px;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:15px; cursor:pointer;
+  }
+  .retry-btn:hover{background:var(--peach-dark);}
+  .retry-btn:focus-visible{outline:3px solid var(--sage-deep); outline-offset:2px;}
+
+  footer{text-align:center; margin-top:22px; font-size:12px; color:#9AA694;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow">Matemática II · Límites</span>
+    <h1>🐾 Aventura de los Límites</h1>
+    <p class="subtitle">Michi te acompaña a resolver 5 desafíos de límites, cada uno un poquito más difícil que el anterior. ¡Vamos paso a paso!</p>
+  </header>
+
+  <div class="progress-row" id="progressRow"></div>
+  <div class="diff-label" id="diffLabel">Dificultad: Fácil</div>
+
+  <div class="card">
+    <div id="quizView">
+      <div class="companion">
+        <svg class="cat-mini" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="58" rx="30" ry="26" fill="#F3B27E"/>
+          <path d="M22 40 L14 14 L38 32 Z" fill="#F3B27E"/>
+          <path d="M78 40 L86 14 L62 32 Z" fill="#F3B27E"/>
+          <path d="M25 38 L18 20 L36 33 Z" fill="#F8D3AC"/>
+          <path d="M75 38 L82 20 L64 33 Z" fill="#F8D3AC"/>
+          <circle cx="38" cy="55" r="5.5" fill="#33513E"/>
+          <circle cx="62" cy="55" r="5.5" fill="#33513E"/>
+          <circle cx="26" cy="64" r="5" fill="#F6DCC9" opacity="0.8"/>
+          <circle cx="74" cy="64" r="5" fill="#F6DCC9" opacity="0.8"/>
+          <path d="M46 66 Q50 70 54 66" stroke="#33513E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M50 62 L46 66 L54 66 Z" fill="#DE8547"/>
+        </svg>
+        <div class="bubble" id="speechText">¡Empecemos con el primer desafío!</div>
+      </div>
+
+      <div class="context-text" id="contextText"></div>
+
+      <div class="limit-block">
+        <div class="lim-label">
+          <span class="lim-top">lim</span>
+          <span class="lim-bottom" id="limSub">x → 2</span>
+        </div>
+        <div class="lim-fn" id="funcDisplay">3x + 1</div>
+      </div>
+
+      <div class="options" id="optionsGrid"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn">Siguiente desafío →</button>
+    </div>
+
+    <div class="end" id="endView" style="display:none;">
+      <div class="cat-stage" id="catStage">
+        <svg class="cat-big" viewBox="0 0 200 200" aria-hidden="true">
+          <ellipse cx="100" cy="150" rx="46" ry="26" fill="#F3B27E"/>
+          <ellipse cx="100" cy="112" rx="46" ry="42" fill="#F3B27E"/>
+          <path d="M56 76 L40 24 L86 58 Z" fill="#F3B27E"/>
+          <path d="M144 76 L160 24 L114 58 Z" fill="#F3B27E"/>
+          <path d="M62 72 L50 34 L82 58 Z" fill="#F8D3AC"/>
+          <path d="M138 72 L150 34 L118 58 Z" fill="#F8D3AC"/>
+          <circle cx="80" cy="108" r="9" fill="#33513E"/>
+          <circle cx="120" cy="108" r="9" fill="#33513E"/>
+          <circle cx="83" cy="105" r="2.6" fill="#fff"/>
+          <circle cx="123" cy="105" r="2.6" fill="#fff"/>
+          <circle cx="58" cy="124" r="9" fill="#F6DCC9" opacity="0.85"/>
+          <circle cx="142" cy="124" r="9" fill="#F6DCC9" opacity="0.85"/>
+          <path d="M92 128 Q100 136 108 128" stroke="#33513E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M100 120 L92 128 L108 128 Z" fill="#DE8547"/>
+          <line x1="30" y1="118" x2="62" y2="122" stroke="#B9773F" stroke-width="1.6"/>
+          <line x1="30" y1="128" x2="62" y2="128" stroke="#B9773F" stroke-width="1.6"/>
+          <line x1="170" y1="118" x2="138" y2="122" stroke="#B9773F" stroke-width="1.6"/>
+          <line x1="170" y1="128" x2="138" y2="128" stroke="#B9773F" stroke-width="1.6"/>
+          <ellipse class="paw-wave" cx="140" cy="168" rx="13" ry="10" fill="#F3B27E"/>
+          <ellipse cx="66" cy="172" rx="13" ry="10" fill="#F3B27E"/>
+        </svg>
+        <span class="spark" style="left:6%; top:10%; animation-delay:0s;">✨</span>
+        <span class="spark" style="left:80%; top:6%; animation-delay:0.5s;">💚</span>
+        <span class="spark" style="left:85%; top:55%; animation-delay:1s;">✨</span>
+        <span class="spark" style="left:2%; top:55%; animation-delay:1.4s;">🌿</span>
+      </div>
+      <h2 id="endTitle">¡Lo lograste!</h2>
+      <div class="score-pill" id="scorePill">5 / 5 correctas</div>
+      <p class="msg" id="endMsg"></p>
+
+      <div class="recap" id="recapList"></div>
+
+      <button class="retry-btn" id="retryBtn">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <footer>Ing. en Recursos Naturales y Medio Ambiente · Tecnicatura en Recursos Forestales</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    diff: "Fácil",
+    context: "Un plantín de pino crece, en un tramo simple, según h(x) = 3x + 1 (altura en cm, x en meses).",
+    limSub: "x → 2",
+    fn: "3x + 1",
+    correct: "7",
+    options: ["7", "6", "8", "No existe"],
+    expl: "Es una función polinómica, así que es continua en todo punto: el límite se calcula reemplazando directamente. 3(2) + 1 = 7.",
+    say_ok: "¡Perfecto! Así se ve un límite directo 🐾",
+    say_bad: "Casi, pero mirá bien la explicación 🐱"
+  },
+  {
+    diff: "Fácil-Medio",
+    context: "La concentración de sedimento en un arroyo, en cierto tramo, se modela con f(x) = (x² − 9) / (x − 3).",
+    limSub: "x → 3",
+    fn: "(x² − 9) / (x − 3)",
+    correct: "6",
+    options: ["6", "0", "3", "No existe"],
+    expl: "Es un caso 0/0. Factoreamos: (x−3)(x+3) / (x−3) = x+3. Simplificando y reemplazando x = 3: 3 + 3 = 6.",
+    say_ok: "¡Excelente factoreo! 🐾",
+    say_bad: "Este tipo de límite se resuelve factoreando, ¡vamos con el siguiente!"
+  },
+  {
+    diff: "Medio",
+    context: "La densidad de una población de guanacos (individuos/km²) en una reserva se aproxima con f(x) = (x² − 1) / (x² − 3x + 2).",
+    limSub: "x → 1",
+    fn: "(x² − 1) / (x² − 3x + 2)",
+    correct: "-2",
+    options: ["-2", "2", "0", "No existe"],
+    expl: "Factoreamos numerador y denominador: (x−1)(x+1) / (x−1)(x−2). Simplificando: (x+1)/(x−2). En x = 1: 2/(−1) = −2.",
+    say_ok: "¡Muy bien! Ya vas por la mitad del sendero 🐾",
+    say_bad: "Doble factoreo, ¡el más complicado hasta ahora! Sigamos."
+  },
+  {
+    diff: "Medio-Difícil",
+    context: "La concentración de un contaminante en una laguna, después de mucho tiempo de tratamiento, se modela con f(x) = (5x² + 3) / (x² + 1).",
+    limSub: "x → ∞",
+    fn: "(5x² + 3) / (x² + 1)",
+    correct: "5",
+    options: ["5", "3", "∞", "0"],
+    expl: "Cuando x → ∞ en un cociente de polinomios del mismo grado, el límite es el cociente de los coeficientes principales: 5/1 = 5. Ese es el valor en el que se estabiliza la concentración con el tiempo.",
+    say_ok: "¡Así se leen los límites al infinito! 🐾",
+    say_bad: "Con grados iguales arriba y abajo, se comparan los coeficientes principales."
+  },
+  {
+    diff: "Difícil",
+    context: "El caudal relativo de un canal de riego cambia de signo según el lado del vertedero: f(x) = |x| / x.",
+    limSub: "x → 0",
+    fn: "|x| / x",
+    correct: "No existe (los límites laterales son distintos)",
+    options: ["No existe (los límites laterales son distintos)", "1", "-1", "0"],
+    expl: "Por izquierda (x<0): |x|/x = −x/x = −1. Por derecha (x>0): |x|/x = x/x = 1. Como los límites laterales son distintos, el límite no existe en x = 0.",
+    say_ok: "¡Ese era el más difícil y lo resolviste! 🐾",
+    say_bad: "Este es el desafío final: hay que mirar los dos lados por separado."
+  }
+];
+
+let idx = 0, score = 0, answered = false;
+const results = [];
+
+const progressRow = document.getElementById('progressRow');
+const diffLabel = document.getElementById('diffLabel');
+const speechText = document.getElementById('speechText');
+const contextText = document.getElementById('contextText');
+const limSubEl = document.getElementById('limSub');
+const funcDisplay = document.getElementById('funcDisplay');
+const optionsGrid = document.getElementById('optionsGrid');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const quizView = document.getElementById('quizView');
+const endView = document.getElementById('endView');
+
+function buildProgress(){
+  progressRow.innerHTML = '';
+  for(let i=0;i<QUESTIONS.length;i++){
+    const d = document.createElement('div');
+    d.className = 'pstep';
+    d.id = 'pstep-'+i;
+    d.textContent = i+1;
+    progressRow.appendChild(d);
+  }
+}
+
+function updateProgress(){
+  for(let i=0;i<QUESTIONS.length;i++){
+    const el = document.getElementById('pstep-'+i);
+    el.classList.remove('done','active');
+    if(i < idx) el.classList.add('done');
+    else if(i === idx) el.classList.add('active');
+  }
+  diffLabel.textContent = 'Dificultad: ' + QUESTIONS[idx].diff;
+}
+
+function shuffled(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = QUESTIONS[idx];
+  speechText.textContent = idx===0 ? '¡Empecemos con el primer desafío!' : '¡Vamos con el desafío ' + (idx+1) + '!';
+  contextText.textContent = q.context;
+  limSubEl.textContent = q.limSub;
+  funcDisplay.textContent = q.fn;
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+  nextBtn.classList.remove('show');
+  optionsGrid.innerHTML = '';
+  shuffled(q.options).forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', ()=>selectAnswer(b, opt));
+    optionsGrid.appendChild(b);
+  });
+  updateProgress();
+}
+
+function selectAnswer(btn, chosen){
+  if(answered) return;
+  answered = true;
+  const q = QUESTIONS[idx];
+  const isCorrect = chosen === q.correct;
+  document.querySelectorAll('.opt').forEach(o=>{
+    o.disabled = true;
+    if(o.textContent === q.correct) o.classList.add('correct');
+  });
+  if(isCorrect){
+    score++;
+    btn.classList.add('correct');
+    feedback.className = 'feedback show ok';
+    feedback.textContent = '✔ ¡Correcto! ' + q.expl;
+    speechText.textContent = q.say_ok;
+  } else {
+    btn.classList.add('wrong');
+    feedback.className = 'feedback show bad';
+    feedback.textContent = '✘ Esa no era. ' + q.expl;
+    speechText.textContent = q.say_bad;
+  }
+  results.push({ fn: q.fn, limSub: q.limSub, correct: q.correct, chosen: chosen, ok: isCorrect });
+  nextBtn.textContent = (idx === QUESTIONS.length-1) ? 'Ver mis resultados →' : 'Siguiente desafío →';
+  nextBtn.classList.add('show');
+  nextBtn.onclick = ()=>{
+    if(idx === QUESTIONS.length-1){ endGame(); }
+    else { idx++; renderQuestion(); }
+  };
+  nextBtn.focus();
+}
+
+function endGame(){
+  quizView.style.display = 'none';
+  endView.style.display = 'block';
+
+  document.getElementById('scorePill').textContent = score + ' / ' + QUESTIONS.length + ' correctas';
+
+  const title = document.getElementById('endTitle');
+  const msg = document.getElementById('endMsg');
+  if(score === QUESTIONS.length){
+    title.textContent = '¡Lo lograste! Sos Experto/a en Límites 🎉';
+    msg.textContent = 'Resolviste los 5 desafíos, incluido el más difícil. Michi está orgulloso de vos.';
+  } else if(score >= 3){
+    title.textContent = '¡Muy buen recorrido! 🐾';
+    msg.textContent = 'Vas por muy buen camino con los límites. Repasá abajo los que te costaron un poco más.';
+  } else {
+    title.textContent = '¡Completaste el desafío! 🐾';
+    msg.textContent = 'Los límites llevan práctica. Mirá las respuestas correctas abajo y probá de nuevo cuando quieras.';
+  }
+
+  const recapList = document.getElementById('recapList');
+  recapList.innerHTML = '';
+  results.forEach((r,i)=>{
+    const div = document.createElement('div');
+    div.className = 'recap-item';
+    div.innerHTML = `
+      <div class="recap-top">
+        <span class="recap-fn">${i+1}. lim (${r.limSub})  ${r.fn}</span>
+        <span class="recap-mark">${r.ok ? '✅' : '🔁'}</span>
+      </div>
+      <div class="recap-answer">Respuesta correcta: <b>${r.correct}</b>${r.ok ? '' : ' — tu respuesta: ' + r.chosen}</div>
+    `;
+    recapList.appendChild(div);
+  });
+}
+
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  idx = 0; score = 0; answered = false;
+  results.length = 0;
+  endView.style.display = 'none';
+  quizView.style.display = 'block';
+  buildProgress();
+  renderQuestion();
+});
+
+buildProgress();
+renderQuestion();
+</script>
+</body>
+</html>
